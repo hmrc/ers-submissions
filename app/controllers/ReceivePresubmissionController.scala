@@ -116,7 +116,10 @@ class ReceivePresubmissionController @Inject() (
           s"[ReceivePresubmissionController][storePresubmission] Storing presubmission data failed for: ${submissionsSchemeData.sheetName}, ${submissionsSchemeData.schemeInfo.basicLogMessage}"
         )
 
-        auditEvents.auditADRTransferFailure(submissionsSchemeData.schemeInfo, Map.empty)
+        auditEvents.auditADRTransferFailure(
+          submissionsSchemeData.schemeInfo,
+          Map("method" -> "submitJson", "reason" -> "Storing presubmission data failed")
+        )
         InternalServerError("Storing presubmission data failed.")
       case Left(error)       =>
         metrics.failedStorePresubmission()
@@ -124,7 +127,10 @@ class ReceivePresubmissionController @Inject() (
           s"[ReceivePresubmissionController][storePresubmission] Storing presubmission data failed for: ${submissionsSchemeData.sheetName}, ${submissionsSchemeData.schemeInfo.basicLogMessage} with error: [$error]"
         )
 
-        auditEvents.auditADRTransferFailure(submissionsSchemeData.schemeInfo, Map.empty)
+        auditEvents.auditADRTransferFailure(
+          submissionsSchemeData.schemeInfo,
+          Map("method" -> "submitJson", "reason" -> "Storing presubmission data failed")
+        )
         InternalServerError("Storing presubmission data failed.")
     }
   }
@@ -154,7 +160,10 @@ class ReceivePresubmissionController @Inject() (
             s"${schemeData.schemeInfo.basicLogMessage}"
         )
 
-        auditEvents.auditADRTransferFailure(schemeData.schemeInfo, Map.empty)
+        auditEvents.auditADRTransferFailure(
+          schemeData.schemeInfo,
+          Map("method" -> "storePresubmission", "reason" -> "Storing presubmission data failed")
+        )
         InternalServerError("Storing presubmission data failed.")
       case Left(error)  =>
         metrics.failedStorePresubmission()
@@ -164,7 +173,10 @@ class ReceivePresubmissionController @Inject() (
             s" ${schemeData.schemeInfo.basicLogMessage} with error: [$error]"
         )
 
-        auditEvents.auditADRTransferFailure(schemeData.schemeInfo, Map.empty)
+        auditEvents.auditADRTransferFailure(
+          schemeData.schemeInfo,
+          Map("method" -> "storePresubmission", "reason" -> "Storing presubmission data failed")
+        )
         InternalServerError("Storing presubmission data failed.")
     }
   }
