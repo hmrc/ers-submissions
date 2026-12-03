@@ -33,7 +33,7 @@ import services.{FileDownloadService, PresubmissionService}
 import uk.gov.hmrc.auth.core.AuthConnector
 import uk.gov.hmrc.http.HeaderCarrier
 import uk.gov.hmrc.play.bootstrap.backend.controller.BackendController
-import utils.ErrorHandlerHelper
+import utils.{CorrelationIdHelper, ErrorHandlerHelper}
 import utils.LoggingAndExceptions.ErsLogger
 
 import java.util.concurrent.TimeUnit
@@ -51,7 +51,7 @@ class ReceivePresubmissionController @Inject() (
   bodyParser: PlayBodyParsers,
   appConfig: ApplicationConfig
 )(using actorSystem: ActorSystem, ec: ExecutionContext)
-    extends BackendController(cc) with ErsLogger with ErrorHandlerHelper {
+    extends BackendController(cc) with ErsLogger with ErrorHandlerHelper with CorrelationIdHelper {
 
   override val className: String = getClass.getSimpleName
 
@@ -59,6 +59,7 @@ class ReceivePresubmissionController @Inject() (
 
   def receivePresubmissionJson(empRef: String): Action[JsValue] =
     authorisedAction(empRef).async(parse.json(maxLength = 1024 * 10000)) { implicit request =>
+      given hc: HeaderCarrier = getOrCreateCorrelationID(request)
       request.body.validate[SchemeData] match {
         case JsSuccess(schemeData, _) =>
           logInfo(
@@ -118,7 +119,7 @@ class ReceivePresubmissionController @Inject() (
 
         auditEvents.auditADRTransferFailure(
           submissionsSchemeData.schemeInfo,
-          Map("method" -> "submitJson", "reason" -> "Storing presubmission data failed")
+          Map("method" -> "submitJson", "reason" -> "Storing presubmission data failed", "correlationId" -> hc.toString)
         )
         InternalServerError("Storing presubmission data failed.")
       case Left(error)       =>
@@ -129,7 +130,7 @@ class ReceivePresubmissionController @Inject() (
 
         auditEvents.auditADRTransferFailure(
           submissionsSchemeData.schemeInfo,
-          Map("method" -> "submitJson", "reason" -> "Storing presubmission data failed")
+          Map("method" -> "submitJson", "reason" -> "Storing presubmission data failed", "correlationId" -> hc.toString)
         )
         InternalServerError("Storing presubmission data failed.")
     }
@@ -145,10 +146,9 @@ class ReceivePresubmissionController @Inject() (
           s"[ReceivePresubmissionController][storePresubmission][schemeData] Presubmission data for sheet ${schemeData.sheetName} is stored successfully"
         )
 
-        auditEvents.publicToProtectedEvent(
-          schemeData.schemeInfo,
-          schemeData.sheetName,
-          schemeData.data.getOrElse(Seq()).length.toString
+        auditEvents.sendAuditEvent(
+          "ErsFileTransfer",
+          Map("method" -> "storePresubmission", "schemeData" -> schemeData.toString, "correlationId" -> hc.toString)
         )
 
         Ok("Presubmission data is stored successfully.")
@@ -162,7 +162,11 @@ class ReceivePresubmissionController @Inject() (
 
         auditEvents.auditADRTransferFailure(
           schemeData.schemeInfo,
-          Map("method" -> "storePresubmission", "reason" -> "Storing presubmission data failed")
+          Map(
+            "method"        -> "storePresubmission",
+            "reason"        -> "Storing presubmission data failed",
+            "correlationId" -> hc.toString
+          )
         )
         InternalServerError("Storing presubmission data failed.")
       case Left(error)  =>
@@ -175,7 +179,11 @@ class ReceivePresubmissionController @Inject() (
 
         auditEvents.auditADRTransferFailure(
           schemeData.schemeInfo,
-          Map("method" -> "storePresubmission", "reason" -> "Storing presubmission data failed")
+          Map(
+            "method"        -> "storePresubmission",
+            "reason"        -> "Storing presubmission data failed",
+            "correlationId" -> hc.toString
+          )
         )
         InternalServerError("Storing presubmission data failed.")
     }

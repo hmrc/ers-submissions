@@ -77,7 +77,7 @@ class AuditEvents @Inject() (auditService: AuditService)(using ec: ExecutionCont
     )
     auditService
       .sendEvent(
-        "ErsFileTransfer",
+        transactionName,
         eventMap(schemeInfo, additionalData)
       )
       .map(handleResponse(_, transactionName))
@@ -114,11 +114,19 @@ class AuditEvents @Inject() (auditService: AuditService)(using ec: ExecutionCont
     val transactionName = "resubmissionResult"
     auditService
       .sendEvent(
-        "resubmissionResult",
+        transactionName,
         eventMap(schemeInfo, Map("result" -> res.toString))
       )
       .map(handleResponse(_, transactionName))
   }
+
+  def sendAuditEvent(transactionName: String, data: Map[String, String])(using hc: HeaderCarrier): Future[AuditResult] =
+    auditService
+      .sendEvent(
+        transactionName,
+        data
+      )
+      .map(handleResponse(_, transactionName))
 
   def eventMap(schemeInfo: SchemeInfo, additionalMap: Map[String, String] = Map.empty): Map[String, String] =
     Map(

@@ -60,7 +60,7 @@ class SubmissionController @Inject() (
             )
             Ok
           case Right(false) =>
-            auditEvents.sendToAdrEvent("ErsTransferToAdrFailed", ersSummary)
+            auditEvents.sendToAdrEvent("ErsTransferToAdrFailed", ersSummary, Some(hc.toString))
 
             logError(
               s"[SubmissionController][receiveMetadataJson] Processing data failed for: ${ersSummary.metaData.schemeInfo.basicLogMessage}"
@@ -68,7 +68,7 @@ class SubmissionController @Inject() (
 
             InternalServerError("Processing data failed.")
           case Left(error)  =>
-            auditEvents.sendToAdrEvent("ErsTransferToAdrFailed", ersSummary)
+            auditEvents.sendToAdrEvent("ErsTransferToAdrFailed", ersSummary, Some(hc.toString))
 
             logError(
               s"[SubmissionController][receiveMetadataJson] Processing data failed for: ${ersSummary.metaData.schemeInfo.basicLogMessage} with error: [$error]"
@@ -90,14 +90,17 @@ class SubmissionController @Inject() (
             logInfo(
               s"[SubmissionController][saveMetadata] ErsSummary is successfully saved, bundleRef: ${ersSummary.bundleRef}"
             )
-
+            auditEvents.sendToAdrEvent("ErsSaveMetaData", ersSummary, Some(hc.toString))
             Ok("Metadata is successfully stored.")
           case Right(false) =>
             logError(
               s"[SubmissionController][saveMetadata] Saving ErsSummary failed, bundleRef: ${ersSummary.bundleRef}, ${ersSummary.metaData.schemeInfo.basicLogMessage}"
             )
 
-            auditEvents.auditADRTransferFailure(ersSummary.metaData.schemeInfo, Map.empty)
+            auditEvents.auditADRTransferFailure(
+              ersSummary.metaData.schemeInfo,
+              Map("method" -> "saveMetadata", "reason" -> "Storing metadata failed", "correlationId" -> hc.toString)
+            )
             InternalServerError("Storing metadata failed.")
           case Left(error)  =>
             logError(
@@ -105,7 +108,10 @@ class SubmissionController @Inject() (
                 s"${ersSummary.metaData.schemeInfo.basicLogMessage} with error: [$error]"
             )
 
-            auditEvents.auditADRTransferFailure(ersSummary.metaData.schemeInfo, Map.empty)
+            auditEvents.auditADRTransferFailure(
+              ersSummary.metaData.schemeInfo,
+              Map("method" -> "saveMetadata", "reason" -> "Storing metadata failed", "correlationId" -> hc.toString)
+            )
             InternalServerError("Storing metadata failed.")
         }
       case JsError(jsonErrors)      => handleBadRequest(jsonErrors)

@@ -22,8 +22,9 @@ import play.api.libs.json.*
 import play.api.mvc.*
 import services.PresubmissionService
 import services.audit.AuditEvents
+import uk.gov.hmrc.http.HeaderCarrier
 import uk.gov.hmrc.play.bootstrap.backend.controller.BackendController
-import utils.ErrorHandlerHelper
+import utils.{CorrelationIdHelper, ErrorHandlerHelper}
 import utils.LoggingAndExceptions.ErsLogger
 
 import java.util.concurrent.TimeUnit
@@ -36,11 +37,12 @@ class PresubmissionController @Inject() (
   metrics: Metrics,
   cc: ControllerComponents
 )(using ec: ExecutionContext)
-    extends BackendController(cc) with ErsLogger with ErrorHandlerHelper {
+    extends BackendController(cc) with ErsLogger with ErrorHandlerHelper with CorrelationIdHelper {
 
   override val className: String = getClass.getSimpleName
 
   def removePresubmissionJson(): Action[JsObject] = Action.async(parse.json[JsObject]) { implicit request =>
+    val hc: HeaderCarrier = getOrCreateCorrelationID(request)
     request.body.validate[SchemeInfo] match {
       case JsSuccess(schemeInfo, _) =>
         val startTime = System.currentTimeMillis()
@@ -50,6 +52,14 @@ class PresubmissionController @Inject() (
               s"[PresubmissionController][removePresubmissionJson] Old presubmission data is successfully deleted for: ${schemeInfo.basicLogMessage}"
             )
             metrics.removePresubmission(System.currentTimeMillis() - startTime, TimeUnit.MILLISECONDS)
+            auditEvents.sendAuditEvent(
+              "AuditForRemovePresubmissionJson",
+              Map(
+                "method"        -> "removePresubmissionJson",
+                "SchemeInfo"    -> schemeInfo.toString,
+                "correlationId" -> hc.toString
+              )
+            )
             Ok("Old presubmission data is successfully deleted.")
           case Left(NoData()) =>
             logWarn(
@@ -61,14 +71,28 @@ class PresubmissionController @Inject() (
               s"[PresubmissionController][removePresubmissionJson] Deleting old presubmission data failed. for: ${schemeInfo.basicLogMessage}"
             )
             metrics.failedRemovePresubmission()
-            auditEvents.auditADRTransferFailure(schemeInfo, Map.empty)
+            auditEvents.auditADRTransferFailure(
+              schemeInfo,
+              Map(
+                "method"        -> "removePresubmissionJson",
+                "reason"        -> "Deleting old presubmission data failed",
+                "correlationId" -> hc.toString
+              )
+            )
             InternalServerError("Deleting old presubmission data failed.")
           case Left(error)    =>
             logError(
               s"[PresubmissionController][removePresubmissionJson] Deleting old presubmission data failed for: ${schemeInfo.basicLogMessage} with [$error]"
             )
             metrics.failedRemovePresubmission()
-            auditEvents.auditADRTransferFailure(schemeInfo, Map.empty)
+            auditEvents.auditADRTransferFailure(
+              schemeInfo,
+              Map(
+                "method"        -> "removePresubmissionJson",
+                "reason"        -> "Deleting old presubmission data failed",
+                "correlationId" -> hc.toString
+              )
+            )
             InternalServerError("Deleting old presubmission data failed.")
         }
       case JsError(jsonErrors)      => handleBadRequest(jsonErrors)
@@ -83,23 +107,49 @@ class PresubmissionController @Inject() (
           presubmissionService.compareSheetsNumber(validatedSheets, schemeInfo).value.map {
             case Right((true, _))                   =>
               metrics.checkForPresubmission(System.currentTimeMillis() - startTime, TimeUnit.MILLISECONDS)
+              auditEvents.sendAuditEvent(
+                "AuditForCheckForExistingPresubmission",
+                Map(
+                  "method"        -> "checkForExistingPresubmission",
+                  "SchemeInfo"    -> schemeInfo.toString,
+                  "correlationId" -> hc.toString
+                )
+              )
               logInfo(
                 s"[PresubmissionController][checkForExistingPresubmission] All presubmission records are found for: ${schemeInfo.basicLogMessage}"
               )
               Ok("All presubmission records are found.")
             case Right((false, sheetsInRepository)) =>
+              val errorMsg =
+                s"Found $sheetsInRepository presubmission records of expected $validatedSheets records for: ${schemeInfo.basicLogMessage}"
               logError(
-                s"[PresubmissionController][checkForExistingPresubmission] Found $sheetsInRepository presubmission records of expected $validatedSheets records for: ${schemeInfo.basicLogMessage}"
+                s"[PresubmissionController][checkForExistingPresubmission] $errorMsg"
               )
-              auditEvents.auditADRTransferFailure(schemeInfo, Map.empty)
+              auditEvents.auditADRTransferFailure(
+                schemeInfo,
+                Map(
+                  "method"        -> "checkForExistingPresubmission",
+                  "reason"        -> s"$errorMsg",
+                  "correlationId" -> hc.toString
+                )
+              )
               InternalServerError(
                 s"[PresubmissionController][checkForExistingPresubmission] Not all $validatedSheets records are found for ${schemeInfo.toString}."
               )
             case Left(error)                        =>
+              val errorMsg =
+                s"Check existing presubmission failed for: ${schemeInfo.basicLogMessage} with error: [$error]"
               logError(
-                s"[PresubmissionController][checkForExistingPresubmission] Check existing presubmission failed for: ${schemeInfo.basicLogMessage} with error: [$error]"
+                s"[PresubmissionController][checkForExistingPresubmission] $errorMsg"
               )
-              auditEvents.auditADRTransferFailure(schemeInfo, Map.empty)
+              auditEvents.auditADRTransferFailure(
+                schemeInfo,
+                Map(
+                  "method"        -> "checkForExistingPresubmission",
+                  "reason"        -> s"$errorMsg",
+                  "correlationId" -> hc.toString
+                )
+              )
               InternalServerError(
                 s"[PresubmissionController][checkForExistingPresubmission] Not all $validatedSheets records are found for ${schemeInfo.toString}."
               )
