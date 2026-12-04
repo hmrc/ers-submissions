@@ -58,7 +58,7 @@ class PresubmissionController @Inject() (
               "AuditForRemovePresubmissionJson",
               Map(
                 "method"     -> "removePresubmissionJson",
-                "SchemeInfo" -> schemeInfo.toString
+                "SchemeInfo" -> schemeInfo.basicLogMessage
               ) ++ correlationId.map(id => "correlationId" -> id)
             )
             Ok("Old presubmission data is successfully deleted.")
