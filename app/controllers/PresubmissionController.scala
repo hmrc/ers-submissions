@@ -42,7 +42,7 @@ class PresubmissionController @Inject() (
   override val className: String = getClass.getSimpleName
 
   def removePresubmissionJson(): Action[JsObject] = Action.async(parse.json[JsObject]) { implicit request =>
-    val hc: HeaderCarrier             = getOrCreateCorrelationID(request)
+    given hc: HeaderCarrier           = getOrCreateCorrelationID(request)
     val correlationId: Option[String] = hc.headers(Seq(HEADER_X_CORRELATION_ID)).headOption.map(_._2)
 
     request.body.validate[SchemeInfo] match {
@@ -100,7 +100,7 @@ class PresubmissionController @Inject() (
 
   def checkForExistingPresubmission(validatedSheets: Int): Action[JsObject] = Action.async(parse.json[JsObject]) {
     implicit request =>
-      val hc: HeaderCarrier             = getOrCreateCorrelationID(request)
+      given hc: HeaderCarrier           = getOrCreateCorrelationID(request)
       val correlationId: Option[String] = hc.headers(Seq(HEADER_X_CORRELATION_ID)).headOption.map(_._2)
       request.body.validate[SchemeInfo] match {
         case JsSuccess(schemeInfo, _) =>

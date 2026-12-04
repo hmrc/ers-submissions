@@ -60,7 +60,6 @@ class ReceivePresubmissionController @Inject() (
   def receivePresubmissionJson(empRef: String): Action[JsValue] =
     authorisedAction(empRef).async(parse.json(maxLength = 1024 * 10000)) { implicit request =>
       given hc: HeaderCarrier = getOrCreateCorrelationID(request)
-
       request.body.validate[SchemeData] match {
         case JsSuccess(schemeData, _) =>
           logInfo(
@@ -73,6 +72,7 @@ class ReceivePresubmissionController @Inject() (
 
   def receivePresubmissionJsonV2(empRef: String): Action[JsValue] =
     authorisedAction(empRef).async(parse.json) { implicit request =>
+      given hc: HeaderCarrier = getOrCreateCorrelationID(request)
       request.body.validate[SubmissionsSchemeData] match {
         case JsSuccess(submissionsSchemeData, _) =>
           logInfo(
@@ -86,8 +86,7 @@ class ReceivePresubmissionController @Inject() (
   private[controllers] def storePresubmission(
     submissionsSchemeData: SubmissionsSchemeData
   )(using hc: HeaderCarrier): Future[Result] = {
-    val correlationId: Option[String] = hc.headers(Seq(HEADER_X_CORRELATION_ID)).headOption.map(_._2)
-
+    val correlationId: Option[String]                       = hc.headers(Seq(HEADER_X_CORRELATION_ID)).headOption.map(_._2)
     val startTime                                           = System.currentTimeMillis()
     val fileSource: Source[(Seq[Seq[ByteString]], Long), ?] =
       fileDownloadService.schemeDataToChunksWithIndex(submissionsSchemeData)
