@@ -67,13 +67,14 @@ class AuditEvents @Inject() (auditService: AuditService)(using ec: ExecutionCont
       .map(handleResponse(_, transactionName))
   }
 
-  def publicToProtectedEvent(schemeInfo: SchemeInfo, sheetName: String, numRows: String)(using
-    hc: HeaderCarrier
+  def publicToProtectedEvent(schemeInfo: SchemeInfo, sheetName: String, numRows: String, correlationId: Option[String])(
+    using hc: HeaderCarrier
   ): Future[AuditResult] = {
     val transactionName                     = "ErsFileTransfer"
     val additionalData: Map[String, String] = Map(
-      "sheetName"    -> sheetName,
-      "numberOfRows" -> numRows
+      "sheetName"     -> sheetName,
+      "numberOfRows"  -> numRows,
+      "correlationId" -> correlationId.getOrElse("")
     )
     auditService
       .sendEvent(

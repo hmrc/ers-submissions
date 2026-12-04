@@ -45,6 +45,7 @@ class SubmissionController @Inject() (
   def receiveMetadataJson(): Action[JsObject] = Action.async(parse.json[JsObject]) { implicit request =>
     given hc: HeaderCarrier = getOrCreateCorrelationID(request)
 
+    val correlationId: Option[String] = hc.headers(Seq(HEADER_X_CORRELATION_ID)).headOption.map(_._2)
     metadataService.validateErsSummaryFromJson(request.body) match {
       case JsSuccess(ersSummary, _) =>
         (for {
@@ -60,7 +61,7 @@ class SubmissionController @Inject() (
             )
             Ok
           case Right(false) =>
-            auditEvents.sendToAdrEvent("ErsTransferToAdrFailed", ersSummary, Some(hc.toString))
+            auditEvents.sendToAdrEvent("ErsTransferToAdrFailed", ersSummary, correlationId = correlationId)
 
             logError(
               s"[SubmissionController][receiveMetadataJson] Processing data failed for: ${ersSummary.metaData.schemeInfo.basicLogMessage}"
@@ -68,7 +69,7 @@ class SubmissionController @Inject() (
 
             InternalServerError("Processing data failed.")
           case Left(error)  =>
-            auditEvents.sendToAdrEvent("ErsTransferToAdrFailed", ersSummary, Some(hc.toString))
+            auditEvents.sendToAdrEvent("ErsTransferToAdrFailed", ersSummary, correlationId = correlationId)
 
             logError(
               s"[SubmissionController][receiveMetadataJson] Processing data failed for: ${ersSummary.metaData.schemeInfo.basicLogMessage} with error: [$error]"
@@ -81,6 +82,8 @@ class SubmissionController @Inject() (
   }
 
   def saveMetadata(): Action[JsObject] = Action.async(parse.json[JsObject]) { implicit request =>
+    given hc: HeaderCarrier           = getOrCreateCorrelationID(request)
+    val correlationId: Option[String] = hc.headers(Seq(HEADER_X_CORRELATION_ID)).headOption.map(_._2)
     metadataService.validateErsSummaryFromJson(request.body) match {
       case JsSuccess(ersSummary, _) =>
         val startTime = System.currentTimeMillis()
@@ -90,7 +93,7 @@ class SubmissionController @Inject() (
             logInfo(
               s"[SubmissionController][saveMetadata] ErsSummary is successfully saved, bundleRef: ${ersSummary.bundleRef}"
             )
-            auditEvents.sendToAdrEvent("ErsSaveMetaData", ersSummary, Some(hc.toString))
+            auditEvents.sendToAdrEvent("ErsSaveMetaData", ersSummary, correlationId)
             Ok("Metadata is successfully stored.")
           case Right(false) =>
             logError(
@@ -99,7 +102,10 @@ class SubmissionController @Inject() (
 
             auditEvents.auditADRTransferFailure(
               ersSummary.metaData.schemeInfo,
-              Map("method" -> "saveMetadata", "reason" -> "Storing metadata failed", "correlationId" -> hc.toString)
+              Map(
+                "method" -> "saveMetadata",
+                "reason" -> "Storing metadata failed"
+              ) ++ correlationId.map(id => "correlationId" -> id)
             )
             InternalServerError("Storing metadata failed.")
           case Left(error)  =>
@@ -110,7 +116,10 @@ class SubmissionController @Inject() (
 
             auditEvents.auditADRTransferFailure(
               ersSummary.metaData.schemeInfo,
-              Map("method" -> "saveMetadata", "reason" -> "Storing metadata failed", "correlationId" -> hc.toString)
+              Map(
+                "method" -> "saveMetadata",
+                "reason" -> "Storing metadata failed"
+              ) ++ correlationId.map(id => "correlationId" -> id)
             )
             InternalServerError("Storing metadata failed.")
         }

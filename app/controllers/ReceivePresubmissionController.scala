@@ -60,6 +60,7 @@ class ReceivePresubmissionController @Inject() (
   def receivePresubmissionJson(empRef: String): Action[JsValue] =
     authorisedAction(empRef).async(parse.json(maxLength = 1024 * 10000)) { implicit request =>
       given hc: HeaderCarrier = getOrCreateCorrelationID(request)
+
       request.body.validate[SchemeData] match {
         case JsSuccess(schemeData, _) =>
           logInfo(
@@ -85,6 +86,8 @@ class ReceivePresubmissionController @Inject() (
   private[controllers] def storePresubmission(
     submissionsSchemeData: SubmissionsSchemeData
   )(using hc: HeaderCarrier): Future[Result] = {
+    val correlationId: Option[String] = hc.headers(Seq(HEADER_X_CORRELATION_ID)).headOption.map(_._2)
+
     val startTime                                           = System.currentTimeMillis()
     val fileSource: Source[(Seq[Seq[ByteString]], Long), ?] =
       fileDownloadService.schemeDataToChunksWithIndex(submissionsSchemeData)
@@ -99,7 +102,8 @@ class ReceivePresubmissionController @Inject() (
         auditEvents.publicToProtectedEvent(
           submissionsSchemeData.schemeInfo,
           submissionsSchemeData.sheetName,
-          submissionsSchemeData.numberOfRows.toString
+          submissionsSchemeData.numberOfRows.toString,
+          correlationId
         )
 
         Ok("Presubmission data is stored successfully.")
@@ -119,7 +123,9 @@ class ReceivePresubmissionController @Inject() (
 
         auditEvents.auditADRTransferFailure(
           submissionsSchemeData.schemeInfo,
-          Map("method" -> "submitJson", "reason" -> "Storing presubmission data failed", "correlationId" -> hc.toString)
+          Map("method" -> "submitJson", "reason" -> "Storing presubmission data failed") ++ correlationId.map(id =>
+            "correlationId" -> id
+          )
         )
         InternalServerError("Storing presubmission data failed.")
       case Left(error)       =>
@@ -130,14 +136,18 @@ class ReceivePresubmissionController @Inject() (
 
         auditEvents.auditADRTransferFailure(
           submissionsSchemeData.schemeInfo,
-          Map("method" -> "submitJson", "reason" -> "Storing presubmission data failed", "correlationId" -> hc.toString)
+          Map("method" -> "submitJson", "reason" -> "Storing presubmission data failed") ++ correlationId.map(id =>
+            "correlationId" -> id
+          )
         )
         InternalServerError("Storing presubmission data failed.")
     }
   }
 
   private def storePresubmission(schemeData: SchemeData)(using hc: HeaderCarrier): Future[Result] = {
-    val startTime = System.currentTimeMillis()
+    val startTime                     = System.currentTimeMillis()
+    val correlationId: Option[String] = hc.headers(Seq(HEADER_X_CORRELATION_ID)).headOption.map(_._2)
+
     presubmissionService.storeJson(schemeData).value.map {
       case Right(true)  =>
         metrics.storePresubmission(System.currentTimeMillis() - startTime, TimeUnit.MILLISECONDS)
@@ -146,9 +156,11 @@ class ReceivePresubmissionController @Inject() (
           s"[ReceivePresubmissionController][storePresubmission][schemeData] Presubmission data for sheet ${schemeData.sheetName} is stored successfully"
         )
 
-        auditEvents.sendAuditEvent(
-          "ErsFileTransfer",
-          Map("method" -> "storePresubmission", "schemeData" -> schemeData.toString, "correlationId" -> hc.toString)
+        auditEvents.publicToProtectedEvent(
+          schemeData.schemeInfo,
+          schemeData.sheetName,
+          schemeData.data.getOrElse(Seq()).length.toString,
+          correlationId
         )
 
         Ok("Presubmission data is stored successfully.")
@@ -163,10 +175,9 @@ class ReceivePresubmissionController @Inject() (
         auditEvents.auditADRTransferFailure(
           schemeData.schemeInfo,
           Map(
-            "method"        -> "storePresubmission",
-            "reason"        -> "Storing presubmission data failed",
-            "correlationId" -> hc.toString
-          )
+            "method" -> "storePresubmission",
+            "reason" -> "Storing presubmission data failed"
+          ) ++ correlationId.map(id => "correlationId" -> id)
         )
         InternalServerError("Storing presubmission data failed.")
       case Left(error)  =>
@@ -180,10 +191,9 @@ class ReceivePresubmissionController @Inject() (
         auditEvents.auditADRTransferFailure(
           schemeData.schemeInfo,
           Map(
-            "method"        -> "storePresubmission",
-            "reason"        -> "Storing presubmission data failed",
-            "correlationId" -> hc.toString
-          )
+            "method" -> "storePresubmission",
+            "reason" -> "Storing presubmission data failed"
+          ) ++ correlationId.map(id => "correlationId" -> id)
         )
         InternalServerError("Storing presubmission data failed.")
     }
