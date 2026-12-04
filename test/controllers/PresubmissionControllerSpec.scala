@@ -63,7 +63,9 @@ class PresubmissionControllerSpec extends ERSTestHelper with BeforeAndAfterEach 
     "return BadRequest if invalid json is given" in {
       val presubmissionController = buildPresubmissionController()
       val result                  =
-        presubmissionController.removePresubmissionJson()(FakeRequest().withBody(ersSchemeInfo - "schemeRef"))
+        presubmissionController.removePresubmissionJson()(
+          FakeRequest().withHeaders("X-Correlation-Id" -> "test-corr-id").withBody(ersSchemeInfo - "schemeRef")
+        )
       status(result) shouldBe BAD_REQUEST
       verify(mockMetrics, VerificationModeFactory.times(0)).removePresubmission(anyLong(), any())
       verify(mockMetrics, VerificationModeFactory.times(0)).failedRemovePresubmission()
@@ -71,7 +73,9 @@ class PresubmissionControllerSpec extends ERSTestHelper with BeforeAndAfterEach 
 
     "return InvalidServerError if valid json is given but removing fails" in {
       val presubmissionController = buildPresubmissionController(removeJsonResult = ERSEnvelope(false))
-      val result                  = presubmissionController.removePresubmissionJson()(FakeRequest().withBody(ersSchemeInfo))
+      val result                  = presubmissionController.removePresubmissionJson()(
+        FakeRequest().withHeaders("X-Correlation-Id" -> "test-corr-id").withBody(ersSchemeInfo)
+      )
       status(result) shouldBe INTERNAL_SERVER_ERROR
       verify(mockMetrics, VerificationModeFactory.times(0)).removePresubmission(anyLong(), any())
       verify(mockMetrics, VerificationModeFactory.times(1)).failedRemovePresubmission()
@@ -79,7 +83,9 @@ class PresubmissionControllerSpec extends ERSTestHelper with BeforeAndAfterEach 
 
     "return Ok if service returns NoData()" in {
       val presubmissionController = buildPresubmissionController(removeJsonResult = ERSEnvelope(NoData()))
-      val result                  = presubmissionController.removePresubmissionJson()(FakeRequest().withBody(ersSchemeInfo))
+      val result                  = presubmissionController.removePresubmissionJson()(
+        FakeRequest().withHeaders("X-Correlation-Id" -> "test-corr-id").withBody(ersSchemeInfo)
+      )
       status(result) shouldBe OK
       verify(mockMetrics, VerificationModeFactory.times(0)).removePresubmission(anyLong(), any())
       verify(mockMetrics, VerificationModeFactory.times(0)).failedRemovePresubmission()
@@ -88,7 +94,9 @@ class PresubmissionControllerSpec extends ERSTestHelper with BeforeAndAfterEach 
     "return INTERNAL_SERVER_ERROR if service returns error different than NoData()" in {
       val presubmissionController =
         buildPresubmissionController(removeJsonResult = ERSEnvelope(MongoUnavailableError("mongo error")))
-      val result                  = presubmissionController.removePresubmissionJson()(FakeRequest().withBody(ersSchemeInfo))
+      val result                  = presubmissionController.removePresubmissionJson()(
+        FakeRequest().withHeaders("X-Correlation-Id" -> "test-corr-id").withBody(ersSchemeInfo)
+      )
       status(result) shouldBe INTERNAL_SERVER_ERROR
       verify(mockMetrics, VerificationModeFactory.times(0)).removePresubmission(anyLong(), any())
       verify(mockMetrics, VerificationModeFactory.times(1)).failedRemovePresubmission()
@@ -96,7 +104,9 @@ class PresubmissionControllerSpec extends ERSTestHelper with BeforeAndAfterEach 
 
     "return OK if valid json is given and remove succeeds" in {
       val presubmissionController = buildPresubmissionController()
-      val result                  = presubmissionController.removePresubmissionJson()(FakeRequest().withBody(ersSchemeInfo))
+      val result                  = presubmissionController.removePresubmissionJson()(
+        FakeRequest().withHeaders("X-Correlation-Id" -> "test-corr-id").withBody(ersSchemeInfo)
+      )
       status(result) shouldBe OK
       verify(mockMetrics, VerificationModeFactory.times(1)).removePresubmission(anyLong(), any())
       verify(mockMetrics, VerificationModeFactory.times(0)).failedRemovePresubmission()
@@ -114,14 +124,18 @@ class PresubmissionControllerSpec extends ERSTestHelper with BeforeAndAfterEach 
     "return BadRequest if invalid json is given" in {
       val presubmissionController = buildPresubmissionController()
       val result                  =
-        presubmissionController.checkForExistingPresubmission(5)(FakeRequest().withBody(ersSchemeInfo - "schemeRef"))
+        presubmissionController.checkForExistingPresubmission(5)(
+          FakeRequest().withHeaders("X-Correlation-Id" -> "test-corr-id").withBody(ersSchemeInfo - "schemeRef")
+        )
       status(result) shouldBe BAD_REQUEST
       verify(mockMetrics, VerificationModeFactory.times(0)).checkForPresubmission(anyLong(), any[TimeUnit]())
     }
 
     "return InvalidServerError if valid json is given but not all sheets are found" in {
       val presubmissionController = buildPresubmissionController(checkResult = Some((false, 0)))
-      val result                  = presubmissionController.checkForExistingPresubmission(5)(FakeRequest().withBody(ersSchemeInfo))
+      val result                  = presubmissionController.checkForExistingPresubmission(5)(
+        FakeRequest().withHeaders("X-Correlation-Id" -> "test-corr-id").withBody(ersSchemeInfo)
+      )
       status(result) shouldBe INTERNAL_SERVER_ERROR
       verify(mockAuditEvents, VerificationModeFactory.times(1)).auditADRTransferFailure(any(), any())(using any())
       verify(mockMetrics, VerificationModeFactory.times(0)).checkForPresubmission(anyLong(), any[TimeUnit]())
@@ -129,7 +143,9 @@ class PresubmissionControllerSpec extends ERSTestHelper with BeforeAndAfterEach 
 
     "return InvalidServerError if valid json is given but service returns error" in {
       val presubmissionController = buildPresubmissionController(checkResult = None)
-      val result                  = presubmissionController.checkForExistingPresubmission(5)(FakeRequest().withBody(ersSchemeInfo))
+      val result                  = presubmissionController.checkForExistingPresubmission(5)(
+        FakeRequest().withHeaders("X-Correlation-Id" -> "test-corr-id").withBody(ersSchemeInfo)
+      )
       status(result) shouldBe INTERNAL_SERVER_ERROR
       verify(mockAuditEvents, VerificationModeFactory.times(1)).auditADRTransferFailure(any(), any())(using any())
       verify(mockMetrics, VerificationModeFactory.times(0)).checkForPresubmission(anyLong(), any[TimeUnit]())
@@ -137,7 +153,10 @@ class PresubmissionControllerSpec extends ERSTestHelper with BeforeAndAfterEach 
 
     "return Ok if valid json is given and all sheets are found" in {
       val presubmissionController = buildPresubmissionController()
-      val result                  = presubmissionController.checkForExistingPresubmission(5)(FakeRequest().withBody(ersSchemeInfo))
+      val request                 = FakeRequest()
+        .withHeaders("X-Correlation-Id" -> "test-corr-id")
+        .withBody(ersSchemeInfo)
+      val result                  = presubmissionController.checkForExistingPresubmission(5)(request)
       status(result) shouldBe OK
       verify(mockMetrics, VerificationModeFactory.times(1)).checkForPresubmission(anyLong(), any[TimeUnit]())
     }

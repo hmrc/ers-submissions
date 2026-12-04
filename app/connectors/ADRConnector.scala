@@ -58,7 +58,9 @@ class ADRConnector @Inject() (applicationConfig: ApplicationConfig, http: HttpCl
     val headersForRequest = hc
       .withExtraHeaders(explicitHeaders()*)
       .headersForUrl(headerCarrierConfig)(url)
-
+    logInfo(
+      s"[ADRConnector][sendData] calling $url for scheme type [$schemeType]"
+    )
     http
       .post(url"$url")
       .withBody(adrData)
