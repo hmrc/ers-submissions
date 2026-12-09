@@ -1,0 +1,30 @@
+{
+  "regime":"ERS",
+  "schemeType":"OTHER",
+  "schemeReference":"XA1100000000000",
+  "taxYear":"2014/15",
+  "submissionTimestamp":"2015-05-21T11:12:00",
+  "vendorId":" ",
+  "userType":" ",
+  "credentialId":" ",
+  "submissionType":"EOY-RETURN",
+  "submitter":{
+    "firstName":"",
+    "secondName":"",
+    "surname":"",
+    "address":{
+      "addressLine1":"",
+      "addressLine2":"",
+      "addressLine3":"",
+      "addressLine4":"",
+      "country":"",
+      "postcode":"",
+      "emailAddress":" ",
+      "telephoneNumber":" "
+    }
+  },
+  "submissionReturn":{
+    "submitANilReturn":true,
+    "declaration":"declaration"
+  }
+}

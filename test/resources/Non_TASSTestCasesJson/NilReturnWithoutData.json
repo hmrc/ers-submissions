@@ -1,0 +1,53 @@
+{
+  "regime":"ERS",
+  "schemeType":"OTHER",
+  "schemeReference":"XA1100000000000",
+  "taxYear":"2014/15",
+  "submissionTimestamp":"2015-05-21T11:12:00",
+  "vendorId":" ",
+  "userType":" ",
+  "credentialId":" ",
+  "submissionType":"EOY-RETURN",
+  "submitter":{
+    "firstName":"",
+    "secondName":"",
+    "surname":"",
+    "address":{
+      "addressLine1":"",
+      "addressLine2":"",
+      "addressLine3":"",
+      "addressLine4":"",
+      "country":"",
+      "postcode":"",
+      "emailAddress":" ",
+      "telephoneNumber":" "
+      }
+    },
+  "submissionReturn":{
+    "submitANilReturn":false,
+    "participatingCompany":{
+      "participants":[
+        {
+          "companyName":"testCompany",
+          "companyAddress":{
+            "addressLine1":"testAddress1",
+            "addressLine2":"testAddress2",
+            "addressLine3":"testAddress3",
+            "addressLine4":"testAddress4",
+            "country":"United Kingdom",
+            "postcode":"NE1 1AA"
+            },
+          "companyCRN":"1234567890",
+          "companyCTRef":"1234567890"
+        },
+        {
+          "companyName":"testCompany",
+          "companyAddress":{
+            "addressLine1":"testAddress1"
+          }
+        }
+      ]
+    },
+    "declaration":"declaration"
+  }
+}
