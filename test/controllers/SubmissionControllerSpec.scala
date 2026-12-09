@@ -118,7 +118,9 @@ class SubmissionControllerSpec extends ERSTestHelper with BeforeAndAfterEach {
     "return BadRequest if json is invalid" in {
       val submissionController =
         buildSubmissionController(validateErsSummaryFromJsonResult = false, storeErsSummaryResult = Some(true))
-      val result               = submissionController.saveMetadata()(FakeRequest().withBody(Fixtures.invalidJson))
+      val result               = submissionController.saveMetadata()(
+        FakeRequest().withHeaders("X-Correlation-Id" -> "test-corr-id").withBody(Fixtures.invalidJson)
+      )
       status(result) shouldBe BAD_REQUEST
       verify(mockMetrics, VerificationModeFactory.times(0)).saveMetadata(any[Long](), any[TimeUnit]())
     }
@@ -126,7 +128,9 @@ class SubmissionControllerSpec extends ERSTestHelper with BeforeAndAfterEach {
     "return InternalServerError if json is valid but storing fails" in {
       val submissionController =
         buildSubmissionController(validateErsSummaryFromJsonResult = true, storeErsSummaryResult = Some(false))
-      val result               = submissionController.saveMetadata()(FakeRequest().withBody(Fixtures.metadataJson))
+      val result               = submissionController.saveMetadata()(
+        FakeRequest().withHeaders("X-Correlation-Id" -> "test-corr-id").withBody(Fixtures.metadataJson)
+      )
       status(result) shouldBe INTERNAL_SERVER_ERROR
       verify(mockMetrics, VerificationModeFactory.times(0)).saveMetadata(any[Long](), any[TimeUnit]())
     }
@@ -134,7 +138,9 @@ class SubmissionControllerSpec extends ERSTestHelper with BeforeAndAfterEach {
     "return InternalServerError if json is valid but service returns an error" in {
       val submissionController =
         buildSubmissionController(validateErsSummaryFromJsonResult = true, storeErsSummaryResult = None)
-      val result               = submissionController.saveMetadata()(FakeRequest().withBody(Fixtures.metadataJson))
+      val result               = submissionController.saveMetadata()(
+        FakeRequest().withHeaders("X-Correlation-Id" -> "test-corr-id").withBody(Fixtures.metadataJson)
+      )
       status(result) shouldBe INTERNAL_SERVER_ERROR
       verify(mockMetrics, VerificationModeFactory.times(0)).saveMetadata(any[Long](), any[TimeUnit]())
     }
@@ -142,7 +148,9 @@ class SubmissionControllerSpec extends ERSTestHelper with BeforeAndAfterEach {
     "return OK if json is valid and storing is successful" in {
       val submissionController =
         buildSubmissionController(validateErsSummaryFromJsonResult = true, storeErsSummaryResult = Some(true))
-      val result               = submissionController.saveMetadata()(FakeRequest().withBody(Fixtures.metadataJson))
+      val result               = submissionController.saveMetadata()(
+        FakeRequest().withHeaders("X-Correlation-Id" -> "test-corr-id").withBody(Fixtures.metadataJson)
+      )
       status(result) shouldBe OK
       verify(mockMetrics, VerificationModeFactory.times(1)).saveMetadata(any[Long](), any[TimeUnit]())
     }

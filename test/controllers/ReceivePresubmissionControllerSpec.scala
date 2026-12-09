@@ -123,7 +123,9 @@ class ReceivePresubmissionControllerSpec
 
     "return InvalidServerError if valid json is given but storage fails" in {
       val presubmissionController = buildPresubmissionController(storeJsonResult = Some(false))
-      val result                  = presubmissionController.receivePresubmissionJson("")(FakeRequest().withBody(Fixtures.schemeDataJson))
+      val result                  = presubmissionController.receivePresubmissionJson("")(
+        FakeRequest().withHeaders("X-Correlation-Id" -> "test-corr-id").withBody(Fixtures.schemeDataJson)
+      )
       status(result) shouldBe INTERNAL_SERVER_ERROR
       verify(mockMetrics, VerificationModeFactory.times(0)).storePresubmission(anyLong(), any())
       verify(mockMetrics, VerificationModeFactory.times(1)).failedStorePresubmission()
@@ -131,7 +133,9 @@ class ReceivePresubmissionControllerSpec
 
     "return InvalidServerError if valid json is given but service returns error" in {
       val presubmissionController = buildPresubmissionController(storeJsonResult = None)
-      val result                  = presubmissionController.receivePresubmissionJson("")(FakeRequest().withBody(Fixtures.schemeDataJson))
+      val result                  = presubmissionController.receivePresubmissionJson("")(
+        FakeRequest().withHeaders("X-Correlation-Id" -> "test-corr-id").withBody(Fixtures.schemeDataJson)
+      )
       status(result) shouldBe INTERNAL_SERVER_ERROR
       verify(mockMetrics, VerificationModeFactory.times(0)).storePresubmission(anyLong(), any())
       verify(mockMetrics, VerificationModeFactory.times(1)).failedStorePresubmission()
@@ -139,7 +143,9 @@ class ReceivePresubmissionControllerSpec
 
     "return OK if valid json is given and storage succeeds" in {
       val presubmissionController = buildPresubmissionController()
-      val result                  = presubmissionController.receivePresubmissionJson("")(FakeRequest().withBody(Fixtures.schemeDataJson))
+      val result                  = presubmissionController.receivePresubmissionJson("")(
+        FakeRequest().withHeaders("X-Correlation-Id" -> "test-corr-id").withBody(Fixtures.schemeDataJson)
+      )
       status(result) shouldBe OK
       verify(mockMetrics, VerificationModeFactory.times(1)).storePresubmission(anyLong(), any())
       verify(mockMetrics, VerificationModeFactory.times(0)).failedStorePresubmission()
@@ -150,7 +156,9 @@ class ReceivePresubmissionControllerSpec
 
     "return BadRequest if invalid json is given" in {
       val presubmissionController = buildPresubmissionController()
-      val result                  = presubmissionController.receivePresubmissionJsonV2("")(FakeRequest().withBody(Fixtures.invalidJson))
+      val result                  = presubmissionController.receivePresubmissionJsonV2("")(
+        FakeRequest().withHeaders("X-Correlation-Id" -> "test-corr-id").withBody(Fixtures.invalidJson)
+      )
       status(result) shouldBe BAD_REQUEST
       verify(mockMetrics, VerificationModeFactory.times(0)).storePresubmission(anyLong(), any())
       verify(mockMetrics, VerificationModeFactory.times(0)).failedStorePresubmission()
@@ -160,7 +168,7 @@ class ReceivePresubmissionControllerSpec
       val presubmissionController = buildPresubmissionController(storeJsonResult = Some(false))
       when(mockPresubmissionService.removeJson(any())(using any())).thenReturn(ERSEnvelope(Future(true)))
       val result                  = presubmissionController.receivePresubmissionJsonV2("")(
-        FakeRequest().withBody(Fixtures.submissionsSchemeDataJson)
+        FakeRequest().withHeaders("X-Correlation-Id" -> "test-corr-id").withBody(Fixtures.submissionsSchemeDataJson)
       )
       status(result) shouldBe INTERNAL_SERVER_ERROR
       verify(mockMetrics, VerificationModeFactory.times(0)).storePresubmission(anyLong(), any())
@@ -171,7 +179,7 @@ class ReceivePresubmissionControllerSpec
       val presubmissionController = buildPresubmissionController(mockSubmissionResult = true)
       when(mockPresubmissionService.removeJson(any())(using any())).thenReturn(ERSEnvelope(Future(false)))
       val result                  = presubmissionController.receivePresubmissionJsonV2("")(
-        FakeRequest().withBody(Fixtures.submissionsSchemeDataJson)
+        FakeRequest().withHeaders("X-Correlation-Id" -> "test-corr-id").withBody(Fixtures.submissionsSchemeDataJson)
       )
       status(result) shouldBe INTERNAL_SERVER_ERROR
       verify(mockMetrics, VerificationModeFactory.times(0)).storePresubmission(anyLong(), any())
@@ -181,7 +189,7 @@ class ReceivePresubmissionControllerSpec
     "return OK if valid json and storage succeeds" in {
       val presubmissionController = buildPresubmissionController()
       val result                  = presubmissionController.receivePresubmissionJsonV2("")(
-        FakeRequest().withBody(Fixtures.submissionsSchemeDataJson)
+        FakeRequest().withHeaders("X-Correlation-Id" -> "test-corr-id").withBody(Fixtures.submissionsSchemeDataJson)
       )
       status(result) shouldBe OK
       verify(mockMetrics, VerificationModeFactory.times(1)).storePresubmission(anyLong(), any())

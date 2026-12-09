@@ -86,7 +86,8 @@ class AuditEventsTest extends ERSTestHelper with BeforeAndAfterEach {
         testAuditEvents.publicToProtectedEvent(
           schemeInfo = schemeData.schemeInfo,
           sheetName = schemeData.sheetName,
-          numRows = schemeData.data.getOrElse(Seq()).length.toString
+          numRows = schemeData.data.getOrElse(Seq()).length.toString,
+          Some("test-corr-id")
         )
       )
 
