@@ -65,6 +65,48 @@ class Non_TASS_ADRSubmissionSpec extends ERSTestHelper with BeforeAndAfterEach w
     parse(jsObject.toString)
       .value
 
+  val allSheetData: Seq[SchemeData] = List(
+    SchemeData(OTHER.schemeInfo, "Other_Grants_V4", None, Some(ListBuffer(OTHER.buildGrantedV4()))),
+    SchemeData(
+      OTHER.schemeInfo,
+      "Other_Options_V4",
+      None,
+      Some(ListBuffer(OTHER.buildOptionV4("yes", "yes", "yes", "yes", "yes")))
+    ),
+    SchemeData(
+      OTHER.schemeInfo,
+      "Other_Acquisition_V4",
+      None,
+      Some(ListBuffer(OTHER.buildAquisitionV4("yes", "yes", "yes", "yes", "yes", "yes", "yes")))
+    ),
+    SchemeData(
+      OTHER.schemeInfo,
+      "Other_RestrictedSecurities_V4",
+      None,
+      Some(ListBuffer(OTHER.buildRestrictedSecuritiesV4("yes", "yes", "no")))
+    ),
+    SchemeData(
+      OTHER.schemeInfo,
+      "Other_OtherBenefits_V4",
+      None,
+      Some(ListBuffer(OTHER.buildBenefitsV4("yes")))
+    ),
+    SchemeData(
+      OTHER.schemeInfo,
+      "Other_Convertible_V4",
+      None,
+      Some(ListBuffer(OTHER.buildConvertableV4("yes")))
+    ),
+    SchemeData(OTHER.schemeInfo, "Other_Notional_V4", None, Some(ListBuffer(OTHER.buildNotionalV4("yes")))),
+    SchemeData(
+      OTHER.schemeInfo,
+      "Other_Enhancement_V4",
+      None,
+      Some(ListBuffer(OTHER.buildEnchancementV4("yes")))
+    ),
+    SchemeData(OTHER.schemeInfo, "Other_Sold_V4", None, Some(ListBuffer(OTHER.buildSoldV4("yes"))))
+  )
+
   "calling generateSubmissionReturn for Non-TASS" should {
 
     "create valid json for NilReturn" in {
@@ -88,49 +130,7 @@ class Non_TASS_ADRSubmissionSpec extends ERSTestHelper with BeforeAndAfterEach w
       when(
         mockPresubmissionService.getJson(any[SchemeInfo]())(using any())
       ).thenReturn(
-        ERSEnvelope(
-          List(
-            SchemeData(OTHER.schemeInfo, "Other_Grants_V4", None, Some(ListBuffer(OTHER.buildGrantedV4()))),
-            SchemeData(
-              OTHER.schemeInfo,
-              "Other_Options_V4",
-              None,
-              Some(ListBuffer(OTHER.buildOptionV4("yes", "yes", "yes", "yes", "yes")))
-            ),
-            SchemeData(
-              OTHER.schemeInfo,
-              "Other_Acquisition_V4",
-              None,
-              Some(ListBuffer(OTHER.buildAquisitionV4("yes", "yes", "yes", "yes", "yes", "yes", "yes")))
-            ),
-            SchemeData(
-              OTHER.schemeInfo,
-              "Other_RestrictedSecurities_V4",
-              None,
-              Some(ListBuffer(OTHER.buildRestrictedSecuritiesV4("yes", "yes", "no")))
-            ),
-            SchemeData(
-              OTHER.schemeInfo,
-              "Other_OtherBenefits_V4",
-              None,
-              Some(ListBuffer(OTHER.buildBenefitsV4("yes")))
-            ),
-            SchemeData(
-              OTHER.schemeInfo,
-              "Other_Convertible_V4",
-              None,
-              Some(ListBuffer(OTHER.buildConvertableV4("yes")))
-            ),
-            SchemeData(OTHER.schemeInfo, "Other_Notional_V4", None, Some(ListBuffer(OTHER.buildNotionalV4("yes")))),
-            SchemeData(
-              OTHER.schemeInfo,
-              "Other_Enhancement_V4",
-              None,
-              Some(ListBuffer(OTHER.buildEnchancementV4("yes")))
-            ),
-            SchemeData(OTHER.schemeInfo, "Other_Sold_V4", None, Some(ListBuffer(OTHER.buildSoldV4("yes"))))
-          )
-        )
+        ERSEnvelope(allSheetData)
       )
 
       val result = await(mockAdrSubmission.generateSubmission(OTHER.metadata)(using request, hc).value).value
@@ -143,90 +143,7 @@ class Non_TASS_ADRSubmissionSpec extends ERSTestHelper with BeforeAndAfterEach w
       when(
         mockPresubmissionService.getJson(any[SchemeInfo]())(using any())
       ).thenReturn(
-        ERSEnvelope(
-          Future.successful(
-            List(
-              SchemeData(OTHER.schemeInfo, "Other_Grants_V4", None, Some(ListBuffer(OTHER.buildGrantedV4()))),
-              SchemeData(OTHER.schemeInfo, "Other_Grants_V4", None, Some(ListBuffer(OTHER.buildGrantedV4()))),
-              SchemeData(
-                OTHER.schemeInfo,
-                "Other_Options_V4",
-                None,
-                Some(ListBuffer(OTHER.buildOptionV4("yes", "yes", "yes", "yes", "yes")))
-              ),
-              SchemeData(
-                OTHER.schemeInfo,
-                "Other_Options_V4",
-                None,
-                Some(ListBuffer(OTHER.buildOptionV4("yes", "yes", "yes", "yes", "yes")))
-              ),
-              SchemeData(
-                OTHER.schemeInfo,
-                "Other_Acquisition_V4",
-                None,
-                Some(ListBuffer(OTHER.buildAquisitionV4("yes", "yes", "yes", "yes", "yes", "yes", "yes")))
-              ),
-              SchemeData(
-                OTHER.schemeInfo,
-                "Other_Acquisition_V4",
-                None,
-                Some(ListBuffer(OTHER.buildAquisitionV4("yes", "yes", "yes", "yes", "yes", "yes", "yes")))
-              ),
-              SchemeData(
-                OTHER.schemeInfo,
-                "Other_RestrictedSecurities_V4",
-                None,
-                Some(ListBuffer(OTHER.buildRestrictedSecuritiesV4("yes", "yes", "no")))
-              ),
-              SchemeData(
-                OTHER.schemeInfo,
-                "Other_RestrictedSecurities_V4",
-                None,
-                Some(ListBuffer(OTHER.buildRestrictedSecuritiesV4("yes", "yes", "no")))
-              ),
-              SchemeData(
-                OTHER.schemeInfo,
-                "Other_OtherBenefits_V4",
-                None,
-                Some(ListBuffer(OTHER.buildBenefitsV4("yes")))
-              ),
-              SchemeData(
-                OTHER.schemeInfo,
-                "Other_OtherBenefits_V4",
-                None,
-                Some(ListBuffer(OTHER.buildBenefitsV4("yes")))
-              ),
-              SchemeData(
-                OTHER.schemeInfo,
-                "Other_Convertible_V4",
-                None,
-                Some(ListBuffer(OTHER.buildConvertableV4("yes")))
-              ),
-              SchemeData(
-                OTHER.schemeInfo,
-                "Other_Convertible_V4",
-                None,
-                Some(ListBuffer(OTHER.buildConvertableV4("yes")))
-              ),
-              SchemeData(OTHER.schemeInfo, "Other_Notional_V4", None, Some(ListBuffer(OTHER.buildNotionalV4("yes")))),
-              SchemeData(OTHER.schemeInfo, "Other_Notional_V4", None, Some(ListBuffer(OTHER.buildNotionalV4("yes")))),
-              SchemeData(
-                OTHER.schemeInfo,
-                "Other_Enhancement_V4",
-                None,
-                Some(ListBuffer(OTHER.buildEnchancementV4("yes")))
-              ),
-              SchemeData(
-                OTHER.schemeInfo,
-                "Other_Enhancement_V4",
-                None,
-                Some(ListBuffer(OTHER.buildEnchancementV4("yes")))
-              ),
-              SchemeData(OTHER.schemeInfo, "Other_Sold_V4", None, Some(ListBuffer(OTHER.buildSoldV4("yes")))),
-              SchemeData(OTHER.schemeInfo, "Other_Sold_V4", None, Some(ListBuffer(OTHER.buildSoldV4("yes"))))
-            )
-          )
-        )
+        ERSEnvelope(allSheetData ++ allSheetData)
       )
 
       val result = await(mockAdrSubmission.generateSubmission(OTHER.metadata)(using request, hc).value).value
