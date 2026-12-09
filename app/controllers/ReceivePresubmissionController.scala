@@ -122,8 +122,8 @@ class ReceivePresubmissionController @Inject() (
 
         auditEvents.auditADRTransferFailure(
           submissionsSchemeData.schemeInfo,
-          Map("method" -> "submitJson", "reason" -> "Storing presubmission data failed") ++ correlationId.map(id =>
-            "correlationId" -> id
+          Map("method" -> "storePresubmission", "reason" -> "Storing presubmission data failed") ++ correlationId.map(
+            id => "correlationId" -> id
           )
         )
         InternalServerError("Storing presubmission data failed.")
@@ -135,8 +135,8 @@ class ReceivePresubmissionController @Inject() (
 
         auditEvents.auditADRTransferFailure(
           submissionsSchemeData.schemeInfo,
-          Map("method" -> "submitJson", "reason" -> "Storing presubmission data failed") ++ correlationId.map(id =>
-            "correlationId" -> id
+          Map("method" -> "storePresubmission", "reason" -> "Storing presubmission data failed") ++ correlationId.map(
+            id => "correlationId" -> id
           )
         )
         InternalServerError("Storing presubmission data failed.")

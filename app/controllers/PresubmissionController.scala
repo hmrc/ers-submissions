@@ -55,7 +55,7 @@ class PresubmissionController @Inject() (
             )
             metrics.removePresubmission(System.currentTimeMillis() - startTime, TimeUnit.MILLISECONDS)
             auditEvents.sendAuditEvent(
-              "AuditForRemovePresubmissionJson",
+              "RemovePresubmissionJson",
               Map(
                 "method"     -> "removePresubmissionJson",
                 "SchemeInfo" -> schemeInfo.basicLogMessage
@@ -109,7 +109,7 @@ class PresubmissionController @Inject() (
             case Right((true, _))                   =>
               metrics.checkForPresubmission(System.currentTimeMillis() - startTime, TimeUnit.MILLISECONDS)
               auditEvents.sendAuditEvent(
-                "AuditForCheckForExistingPresubmission",
+                "CheckForExistingPresubmission",
                 Map(
                   "method"     -> "checkForExistingPresubmission",
                   "SchemeInfo" -> schemeInfo.toString
