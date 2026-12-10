@@ -24,7 +24,7 @@ import scala.collection.mutable.ListBuffer
 object NonTASS {
 
   val nonTassSchemeType: String = "NON-TASS"
-  val schemeRef: String       = "XA1100000000000"
+  val schemeRef: String         = "XA1100000000000"
 
   val schemeInfo: SchemeInfo = SchemeInfo(
     schemeRef = "XA1100000000000",
@@ -228,7 +228,7 @@ object NonTASS {
     "no"
   )
 
-  def buildEnchancementV7(taxAvoidance: String = "yes"): Seq[String] = Seq(
+  def buildEnhancementV7(taxAvoidance: String = "yes"): Seq[String] = Seq(
     "2015-08-19",
     taxAvoidance,
     if (taxAvoidance == "yes") "12345678" else "",
@@ -351,6 +351,48 @@ object NonTASS {
     trustees = None,
     nofOfRows = None,
     transferStatus = Some("saved")
+  )
+
+  val allSheetData: Seq[SchemeData] = List(
+    SchemeData(NonTASS.schemeInfo, "Non-TASS_GRANTS_V7", None, Some(ListBuffer(NonTASS.buildGrantedV7()))),
+    SchemeData(
+      NonTASS.schemeInfo,
+      "Non-TASS_Options_V7",
+      None,
+      Some(ListBuffer(NonTASS.buildOptionV7("yes", "yes", "yes", "yes")))
+    ),
+    SchemeData(
+      NonTASS.schemeInfo,
+      "Non-TASS_Acquisition_V7",
+      None,
+      Some(ListBuffer(NonTASS.buildAquisitionV7("yes", "yes", "yes", "yes", "yes", "yes")))
+    ),
+    SchemeData(
+      NonTASS.schemeInfo,
+      "Non-TASS_Restricted_V7",
+      None,
+      Some(ListBuffer(NonTASS.buildRestrictedV7("yes", "yes", "no")))
+    ),
+    SchemeData(
+      NonTASS.schemeInfo,
+      "Non-TASS_Other_Benefits_V7",
+      None,
+      Some(ListBuffer(NonTASS.buildOtherBenefitsV7()))
+    ),
+    SchemeData(
+      NonTASS.schemeInfo,
+      "Non-TASS_Convertible_V7",
+      None,
+      Some(ListBuffer(NonTASS.buildConvertableV7()))
+    ),
+    SchemeData(NonTASS.schemeInfo, "Non-TASS_Notional_V7", None, Some(ListBuffer(NonTASS.buildNotionalV7("yes")))),
+    SchemeData(
+      NonTASS.schemeInfo,
+      "Non-TASS_Enhancement_V7",
+      None,
+      Some(ListBuffer(NonTASS.buildEnhancementV7()))
+    ),
+    SchemeData(NonTASS.schemeInfo, "Non-TASS_Sold_V7", None, Some(ListBuffer(NonTASS.buildSoldV7("yes"))))
   )
 
 }

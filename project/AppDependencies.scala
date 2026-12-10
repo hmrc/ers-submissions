@@ -5,7 +5,7 @@ object AppDependencies {
   private val bootstrapVersion = "10.9.0"
   private val mongoVersion     = "2.14.0"
   private val domainVersion    = "13.0.0"
-  private val circeVersion = "0.14.17"
+  private val circeVersion     = "0.14.17"
 
   private val compile: Seq[ModuleID] = Seq(
     "uk.gov.hmrc"             %% "bootstrap-backend-play-30" % bootstrapVersion,
@@ -25,10 +25,8 @@ object AppDependencies {
     "uk.gov.hmrc.mongo" %% "hmrc-mongo-test-play-30" % mongoVersion,
     "org.apache.pekko"  %% "pekko-testkit"           % "1.0.3",
     "uk.gov.hmrc"       %% "domain-test-play-30"     % domainVersion,
-    // TODO: DO I NEED ALL OF THESE DEPS?
-    "io.circe"          %% "circe-core"                    % circeVersion,
-    "io.circe"          %% "circe-generic"                 % circeVersion,
-    "io.circe"          %% "circe-parser"                  % circeVersion,
+    "io.circe"          %% "circe-core"              % circeVersion,
+    "io.circe"          %% "circe-parser"            % circeVersion
   ).map(_ % Test)
 
   def apply(): Seq[ModuleID] = compile ++ test

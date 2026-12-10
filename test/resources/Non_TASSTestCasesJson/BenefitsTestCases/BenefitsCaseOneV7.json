@@ -1,0 +1,23 @@
+{
+"postAcquisitionOther":{
+  "paOtherEvents":[
+    {
+      "dateOfEvent":"2015-08-19",
+      "inRelationToASchemeWithADOTASRef":true,
+      "dotasRef":12345678,
+      "individualPAO":{
+        "firstName":"First",
+        "secondName":"Second",
+        "surname":"Last",
+        "nino":"NINO",
+        "payeReference":"123/XZ55555555"
+      },
+      "dateSecuritiesOriginallyAcquired":"2014-08-09",
+      "numberOfSecuritiesOriginallyAcquired":100.0,
+      "amountOrMarketValueOfTheBenefit":10.1234,
+      "payeOperatedApplied":true,
+      "adjusmentMadeForUKDuties":true
+    }
+  ]
+}
+}
