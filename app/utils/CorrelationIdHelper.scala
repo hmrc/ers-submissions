@@ -16,10 +16,11 @@
 
 package utils
 
-import java.util.UUID
 import play.api.mvc.Request
 import uk.gov.hmrc.http.HeaderCarrier
 import uk.gov.hmrc.play.http.HeaderCarrierConverter
+
+import java.util.UUID
 
 trait CorrelationIdHelper {
   protected val HEADER_X_CORRELATION_ID: String = "X-Correlation-Id"
@@ -44,5 +45,11 @@ trait CorrelationIdHelper {
       }
     hc
   }
+
+  protected def getCorrelationId(hc: HeaderCarrier): Option[String] =
+    (hc.headers(Seq(HEADER_X_CORRELATION_ID)) ++ hc.extraHeaders).collectFirst {
+      case (name, id) if name.equalsIgnoreCase(HEADER_X_CORRELATION_ID) => id
+
+    }
 
 }

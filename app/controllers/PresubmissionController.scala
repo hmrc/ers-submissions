@@ -42,9 +42,8 @@ class PresubmissionController @Inject() (
   override val className: String = getClass.getSimpleName
 
   def removePresubmissionJson(): Action[JsObject] = Action.async(parse.json[JsObject]) { implicit request =>
-    given hc: HeaderCarrier           = getOrCreateCorrelationID(request)
-    val correlationId: Option[String] = hc.headers(Seq(HEADER_X_CORRELATION_ID)).headOption.map(_._2)
-
+    given hc: HeaderCarrier = getOrCreateCorrelationID(request)
+    val correlationId       = getCorrelationId(hc)
     request.body.validate[SchemeInfo] match {
       case JsSuccess(schemeInfo, _) =>
         val startTime = System.currentTimeMillis()
@@ -65,6 +64,13 @@ class PresubmissionController @Inject() (
           case Left(NoData()) =>
             logWarn(
               s"[PresubmissionController][removePresubmissionJson] No data to delete found for: ${schemeInfo.basicLogMessage}"
+            )
+            auditEvents.auditADRTransferFailure(
+              schemeInfo,
+              Map(
+                "method" -> "removePresubmissionJson",
+                "reason" -> "No data to delete found"
+              ) ++ correlationId.map(id => "correlationId" -> id)
             )
             Ok("No data to delete found.")
           case Right(false)   =>
@@ -100,8 +106,8 @@ class PresubmissionController @Inject() (
 
   def checkForExistingPresubmission(validatedSheets: Int): Action[JsObject] = Action.async(parse.json[JsObject]) {
     implicit request =>
-      given hc: HeaderCarrier           = getOrCreateCorrelationID(request)
-      val correlationId: Option[String] = hc.headers(Seq(HEADER_X_CORRELATION_ID)).headOption.map(_._2)
+      given hc: HeaderCarrier = getOrCreateCorrelationID(request)
+      val correlationId       = getCorrelationId(hc)
       request.body.validate[SchemeInfo] match {
         case JsSuccess(schemeInfo, _) =>
           val startTime = System.currentTimeMillis()
