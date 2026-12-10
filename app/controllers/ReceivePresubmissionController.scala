@@ -86,10 +86,7 @@ class ReceivePresubmissionController @Inject() (
   private[controllers] def storePresubmission(
     submissionsSchemeData: SubmissionsSchemeData
   )(using hc: HeaderCarrier): Future[Result] = {
-    val correlationId                                       =
-      (hc.headers(Seq(HEADER_X_CORRELATION_ID)) ++ hc.extraHeaders).collectFirst {
-        case (name, id) if name.equalsIgnoreCase(HEADER_X_CORRELATION_ID) => id
-      }
+    val correlationId                                       = getCorrelationId(hc)
     val startTime                                           = System.currentTimeMillis()
     val fileSource: Source[(Seq[Seq[ByteString]], Long), ?] =
       fileDownloadService.schemeDataToChunksWithIndex(submissionsSchemeData)
@@ -147,11 +144,8 @@ class ReceivePresubmissionController @Inject() (
   }
 
   private def storePresubmission(schemeData: SchemeData)(using hc: HeaderCarrier): Future[Result] = {
-    val startTime                     = System.currentTimeMillis()
-    val correlationId: Option[String] = (hc.headers(Seq(HEADER_X_CORRELATION_ID)) ++ hc.extraHeaders).collectFirst {
-      case (name, id) if name.equalsIgnoreCase(HEADER_X_CORRELATION_ID) => id
-    }
-
+    val startTime     = System.currentTimeMillis()
+    val correlationId = getCorrelationId(hc)
     presubmissionService.storeJson(schemeData).value.map {
       case Right(true)  =>
         metrics.storePresubmission(System.currentTimeMillis() - startTime, TimeUnit.MILLISECONDS)

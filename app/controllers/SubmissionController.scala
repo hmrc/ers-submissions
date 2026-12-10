@@ -45,7 +45,7 @@ class SubmissionController @Inject() (
   def receiveMetadataJson(): Action[JsObject] = Action.async(parse.json[JsObject]) { implicit request =>
     given hc: HeaderCarrier = getOrCreateCorrelationID(request)
 
-    val correlationId: Option[String] = hc.headers(Seq(HEADER_X_CORRELATION_ID)).headOption.map(_._2)
+    val correlationId = getCorrelationId(hc)
     metadataService.validateErsSummaryFromJson(request.body) match {
       case JsSuccess(ersSummary, _) =>
         (for {
@@ -82,8 +82,8 @@ class SubmissionController @Inject() (
   }
 
   def saveMetadata(): Action[JsObject] = Action.async(parse.json[JsObject]) { implicit request =>
-    given hc: HeaderCarrier           = getOrCreateCorrelationID(request)
-    val correlationId: Option[String] = hc.headers(Seq(HEADER_X_CORRELATION_ID)).headOption.map(_._2)
+    given hc: HeaderCarrier = getOrCreateCorrelationID(request)
+    val correlationId       = getCorrelationId(hc)
     metadataService.validateErsSummaryFromJson(request.body) match {
       case JsSuccess(ersSummary, _) =>
         val startTime = System.currentTimeMillis()
