@@ -1,0 +1,53 @@
+{
+"acquisition":{
+  "acquisitionEvents":[
+    {
+      "dateOfEvent":"2014-08-30",
+      "inRelationToASchemeWithADOTASRef":false,
+      "individualOptions":{
+        "firstName":"First",
+        "secondName":"Second",
+        "surname":"Last",
+        "nino":"NINO",
+        "payeReference":"123/XZ55555555"
+      },
+      "secAwdCompany":{
+        "companyName":"Company Name",
+        "companyAddress":{
+          "addressLine1":"Company Address 1",
+          "addressLine2":"Company Address 2",
+          "addressLine3":"Company Address 3",
+          "addressLine4":"Company Address 4",
+          "country":"Company Country",
+          "postcode":"SR77BS"
+        },
+        "companyCRN":"AC097609",
+        "companyCTRef":"1234567800",
+        "companyPAYERef":"123/XZ55555555"
+      },
+      "secAwdDescription":"1",
+      "sharesPartOfLargestClass":true,
+      "sharesListedOnSE":false,
+      "marketValueAgreedHMRC": true,
+      "hmrcRef": "aa12345678",
+      "numberOfSharesIssued":100.0,
+      "restrictedUnrestrictedConvertible":"2",
+      "natureOfRestriction":"3",
+      "lengthOfTimeOfRestrictionsInYears":0.6,
+      "actualMarketValuePerShareAtAcquisitionDate":10.1234,
+      "unrestrictedMarketValuePerShareAtAcquisitionDate":10.1234,
+      "hasAnElectionBeenMadeToDisregardRestrictions":true,
+      "allSomeRestrictionsDisregarded":"all",
+      "marketValuePerShareIgnoringConversionRights":10.1234,
+      "totalPricePaid":10.1234,
+      "paidInSterling":true,
+      "artificialReductionInValueOnAcquisition":true,
+      "natureOfArtificialReductionByReason":"1",
+      "sharesIssuedUnderAnEmployeeShareholderArrangement":true,
+      "totalMarketValueOfShares2000OrMore":true,
+      "payeOperatedApplied":false,
+      "adjusmentMadeForUKDuties":true
+    }
+  ]
+}
+}

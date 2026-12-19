@@ -1,0 +1,24 @@
+{
+"postAcquisitionArtificial":{
+  "paArtificial":[
+    {
+      "dateOfEvent":"2015-08-19",
+      "inRelationToASchemeWithADOTASRef":true,
+      "dotasRef":12345678,
+      "individualOptionsPAA":{
+        "firstName":"First",
+        "secondName":"Second",
+        "surname":"Last",
+        "nino":"NINO",
+        "payeReference":"123/XZ55555555"
+      },
+      "dateSecuritiesOriginallyAcquired":"2014-08-09",
+      "numberOfSecuritiesOriginallyAcquired":100.0,
+      "totalUMVOn5AprilOrDateOfDisposalIfEarlier":10.1234,
+      "totalUMVIgnoringArtificialIncreaseOnDateOfTaxableEvent":10.1234,
+      "payeOperatedApplied":false,
+      "adjusmentMadeForUKDuties":false
+    }
+  ]
+}
+}

@@ -1,0 +1,23 @@
+{
+"postAcquisitionSold":{
+  "paSold":[
+    {
+      "dateOfEvent":"2015-08-19",
+      "inRelationToASchemeWithADOTASRef":false,
+      "individualOptionsPAS":{
+        "firstName":"First",
+        "secondName":"Second",
+        "surname":"Last",
+        "nino":"NINO",
+        "payeReference":"123/XZ55555555"
+      },
+      "numberOfSecuritiesOriginallyAcquired":100.0,
+      "amountReceivedOnDisposal":10.1234,
+      "totalMarketValueOnDisposal":10.1234,
+      "expensesIncurred":10.1234,
+      "payeOperatedApplied":false,
+      "adjusmentMadeForUKDuties":false
+    }
+  ]
+}
+}

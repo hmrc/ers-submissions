@@ -1,0 +1,28 @@
+{
+"postAcquisitionRestricted":{
+  "paRestricted":[
+    {
+      "dateOfEvent":"2015-08-19",
+      "inRelationToASchemeWithADOTASRef":true,
+      "dotasRef":12345678,
+      "individualPAR":{
+        "firstName":"First",
+        "secondName":"Second",
+        "surname":"Last",
+        "nino":"NINO",
+        "payeReference":"123/XZ55555555"
+      },
+      "dateSecuritiesOriginallyAcquired":"2018-09-12",
+      "numberOfSecuritiesOriginallyAcquired":100.0,
+      "totalChargeableAmount":10.1234,
+      "sharesListedOnSE":true,
+      "dateOfVariation":"2018-09-12",
+      "marketValuePerSecurityDirectlyBeforeVariation":10.1234,
+      "marketValuePerSecuritiesDirectlyAfterVariation":10.1234,
+      "nicsElectionAgreementEnteredInto":false,
+      "payeOperatedApplied":false,
+      "adjusmentMadeForUKDuties":false
+    }
+  ]
+}
+}
